@@ -25,12 +25,12 @@ Read the English [architecture](docs/ARCHITECTURE.en.md), [test log](docs/TESTIN
 
 ## Download and install
 
-The current version is **0.3.0**. The latest `main` build includes the interface update, fusion quality controls, and mirroring rotation. Earlier snapshots are available at the [`0.3` tag](https://github.com/young4983/Macroid/tree/0.3). Macroid requires macOS 13+ and Android 12+. The Mac package supports Intel and Apple Silicon.
+The current version is **0.3.2**. Macroid requires macOS 13+ and Android 12+. The Mac package supports Intel and Apple Silicon. See [GitHub Release 0.3.2](https://github.com/young4983/Macroid/releases/tag/0.3.2) for release notes and downloads, and the [Git tag `0.3.2`](https://github.com/young4983/Macroid/tree/0.3.2) for the source.
 
-- [Download the Mac DMG](https://github.com/young4983/Macroid/raw/refs/heads/main/artifacts/Macroid-macOS-universal.dmg)
-- [Download the Mac ZIP](https://github.com/young4983/Macroid/raw/refs/heads/main/artifacts/Macroid-macOS-universal.zip)
-- [Download the optional Android helper APK](https://github.com/young4983/Macroid/raw/refs/heads/main/artifacts/Macroid.apk) (the Mac app can install it automatically)
-- [SHA256SUMS checksums](https://github.com/young4983/Macroid/raw/refs/heads/main/artifacts/SHA256SUMS)
+- [Download the Mac DMG](https://github.com/young4983/Macroid/releases/download/0.3.2/Macroid-macOS-universal.dmg)
+- [Download the Mac ZIP](https://github.com/young4983/Macroid/releases/download/0.3.2/Macroid-macOS-universal.zip)
+- [Download the optional Android helper APK](https://github.com/young4983/Macroid/releases/download/0.3.2/Macroid.apk) (the Mac app can install it automatically)
+- [SHA256SUMS checksums](https://github.com/young4983/Macroid/releases/download/0.3.2/SHA256SUMS)
 
 ### First launch
 
@@ -52,6 +52,11 @@ The macOS app uses a local ad-hoc signature. It is not Developer ID signed or no
 
 There is no automatic updater; download and replace the app manually. If macOS asks for launch approval again, follow the first-launch instructions above.
 
+### Version 0.3.2
+
+- Turn on **Open Macroid at login** in **Settings → Startup** to open the app automatically when you sign in to macOS.
+- Macroid wakes a connected phone when you start mirroring or open an app window. It attempts to dismiss a swipe-only lock screen. If the phone uses a PIN, pattern, or password, the window resumes automatically after you unlock the phone.
+
 ### Version 0.3
 
 - Fusion windows use native macOS chrome and can be resized freely. Android apps receive an updated secondary-display size and choose whether to switch to a tablet layout.
@@ -69,6 +74,10 @@ There is no automatic updater; download and replace the app manually. If macOS a
 5. To enter Chinese or other Unicode text, enable Macroid Keyboard in the mirror or app window toolbar. On normal disconnect or quit, Macroid restores the previous keyboard.
 
 Macroid remains available from the menu bar after its main panel closes and continues refreshing the device list. Choose **Quit Macroid** from that menu to end the session and exit.
+
+To start Macroid automatically when you sign in to your Mac, turn on **Open Macroid at login** under **Settings → Startup** in the main panel.
+
+When you start mirroring or open an app window, Macroid tries to wake the connected phone. Macroid attempts to dismiss a swipe-only lock screen. If the phone uses a PIN, pattern, or password, unlock it on the phone. The Mac window resumes automatically. After a phone reboot, if ADB is unavailable, complete the first unlock on the phone before connecting Macroid.
 
 When connected, the menu bar shows the device name and provides a disconnect option. **Open windows** restores an existing minimized app window. The **Keep phone screen off** switch is shared between the menu and the mirror window.
 

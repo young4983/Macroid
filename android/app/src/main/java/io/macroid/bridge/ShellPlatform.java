@@ -1,6 +1,7 @@
 package io.macroid.bridge;
 
 import android.annotation.SuppressLint;
+import android.app.KeyguardManager;
 import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.AttributionSource;
@@ -13,7 +14,9 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Binder;
 import android.os.Parcel;
+import android.os.PowerManager;
 import android.os.RemoteException;
+import android.os.SystemClock;
 import android.graphics.Rect;
 import android.view.*;
 import java.io.*;
@@ -205,6 +208,24 @@ final class ShellPlatform {
     String screenPowerUnavailableReason() {
         try { new PhysicalPower(); return ""; }
         catch (Throwable e) { return "此设备没有可用的物理屏幕电源接口：" + e.getClass().getSimpleName(); }
+    }
+
+    boolean prepareDisplay(boolean wake) throws Exception {
+        PowerManager power = context.getSystemService(PowerManager.class);
+        KeyguardManager keyguard = context.getSystemService(KeyguardManager.class);
+        if (wake && !power.isInteractive()) {
+            key(Display.DEFAULT_DISPLAY, KeyEvent.KEYCODE_WAKEUP, 0);
+            long deadline = SystemClock.uptimeMillis() + 2500;
+            while (!power.isInteractive() && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50);
+            if (!power.isInteractive()) throw new IOException("未能唤醒手机屏幕，请手动点亮后重试。");
+        }
+        if (wake && keyguard.isKeyguardLocked() && !keyguard.isKeyguardSecure()) {
+            command("wm", "dismiss-keyguard");
+            // Give Android time to finish dismissing a swipe-only keyguard.
+            long deadline = SystemClock.uptimeMillis() + 750;
+            while (keyguard.isKeyguardLocked() && SystemClock.uptimeMillis() < deadline) SystemClock.sleep(50);
+        }
+        return power.isInteractive() && !keyguard.isKeyguardLocked();
     }
 
     static final class DisplayHandle {

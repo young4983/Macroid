@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import SwiftUI
 
 @MainActor enum ApplicationIcon {
@@ -11,6 +12,7 @@ import SwiftUI
 }
 
 @main struct MacroidApp: App {
+    static let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var model = AppModel.shared
     @StateObject private var language = LanguageSettings.shared
@@ -33,11 +35,50 @@ import SwiftUI
         Settings {
             VStack(alignment: .leading, spacing: 16) {
                 LanguagePicker()
+                LoginItemToggle()
                 Divider()
                 Text(L("ADB 工具")).font(.headline)
                 Text(L("优先使用你选择的 adb，其次使用应用内置版本。重新连接后生效。")).font(.callout).foregroundStyle(.secondary)
                 HStack { Button(L("选择 adb…")) { model.chooseADB() }; Button(L("恢复内置版本")) { UserDefaults.standard.removeObject(forKey: "adbPath") } }
             }.padding(24).frame(width: 460).environment(\.locale, L10n.locale)
+        }
+    }
+}
+
+@MainActor private final class LoginItemSettings: ObservableObject {
+    static let shared = LoginItemSettings()
+    private let service = SMAppService.mainApp
+    @Published private(set) var status = SMAppService.mainApp.status
+    @Published private(set) var error: String?
+
+    func refresh() { status = service.status }
+
+    func setEnabled(_ enabled: Bool) {
+        error = nil
+        defer { refresh() }
+        do {
+            if enabled { try service.register() }
+            else { try service.unregister() }
+        } catch { self.error = error.localizedDescription }
+    }
+}
+
+struct LoginItemToggle: View {
+    @ObservedObject private var settings = LoginItemSettings.shared
+
+    var body: some View {
+        Toggle(L("登录时启动 Macroid"), isOn: Binding(
+            get: { settings.status == .enabled || settings.status == .requiresApproval },
+            set: { settings.setEnabled($0) }
+        ))
+        if settings.status == .requiresApproval {
+            Button(L("打开系统登录项设置…")) { SMAppService.openSystemSettingsLoginItems() }
+            Text(L("请在系统设置的登录项中允许 Macroid 启动。"))
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        if let error = settings.error {
+            Text(L("无法更新登录项：%1$@", error))
+                .font(.caption).foregroundStyle(.secondary)
         }
     }
 }
@@ -56,6 +97,7 @@ import SwiftUI
         }
         IntegrationHarness.runIfRequested()
     }
+    func applicationDidBecomeActive(_ notification: Notification) { LoginItemSettings.shared.refresh() }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
     func applicationWillTerminate(_ notification: Notification) { deviceRefreshTask?.cancel() }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {

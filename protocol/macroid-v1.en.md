@@ -65,6 +65,7 @@ An error should not terminate an authenticated connection unless the frame canno
 | `hello` | `token` | Product, protocol version, SDK, device, and capabilities; first frame only |
 | `ping` | none | `time` |
 | `device.info` | none | Same device information as hello |
+| `device.prepareDisplay` | `wake?` (boolean) | `ready` (boolean), indicating that the phone is interactive and the keyguard is dismissed |
 | `apps.launch` | `package` | Launch an app on display 0, for use when fusion mode is disabled |
 | `apps.list` | none | `apps: [{package,name}]` for launchable apps |
 | `apps.icon` | `package` | `png`, a Base64 PNG |
@@ -112,6 +113,8 @@ The service stops and joins the previous encoder thread before emitting the even
 Fusion retains its display ID and resizes the VirtualDisplay while replacing the encoder Surface. Reducing resolution scales density down to preserve the requested dp size, subject to minor rounding. Do not infer phone or tablet layout from encoded pixels. On resize failure, the service attempts the old size and sends a new config; a successful recovery response includes `restored=true` and `warning`. Failed recovery sends `stream.error`. Invalid dimensions are rejected before the encoder is stopped. Mirror streams and streams opened without config events cannot resize.
 
 `device.screenPower` with `screenOff=true` turns off the physical panel without closing virtual displays or unlocking the phone. A valid stream must have produced a frame, and the phone must be interactive and unlocked. Detecting an API does not guarantee that every OEM accepts the operation. Failure is returned without committing the on-state. A state change is broadcast as `{"event":"device.screenPower","screenOff":true}` for every window. Closing or failing the last stream, disconnect, or normal app exit restores the panel. A separate recovery guard handles agent failure through parent-pipe EOF. A wake lock exists only for the screen-off session; the phone's permanent screen-timeout setting is unchanged. Physical panel power, independent focus, and lock-screen isolation must not be inferred from one another.
+
+`hello.capabilities.displayWake=true` indicates support for `device.prepareDisplay`. Before opening a window, the client requests `wake=true` to wake the phone and attempt to dismiss a swipe-only lock screen. If `ready=false`, the client can poll with the default `wake=false` until the user unlocks the device, then launch the app or open the stream. While **Keep phone screen off** is active, the operation only queries the state.
 
 ## Optional rotation capability
 

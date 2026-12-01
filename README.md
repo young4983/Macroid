@@ -23,12 +23,12 @@ English documentation: [README.en.md](README.en.md).
 
 ## 下载与安装
 
-当前版本为 **0.3.0**。以下为 `main` 分支的最新构建，包含界面更新、融合清晰度和投屏旋转；此前的版本快照见 Git 标签 [`0.3`](https://github.com/young4983/Macroid/tree/0.3)。需要 macOS 13+、Android 12+；Mac 安装包同时支持 Intel 和 Apple Silicon。
+当前版本为 **0.3.2**。需要 macOS 13+ 和 Android 12+，Mac 安装包同时支持 Intel 和 Apple Silicon。发布说明和安装包见 [GitHub Release 0.3.2](https://github.com/young4983/Macroid/releases/tag/0.3.2)，对应源码见 [Git 标签 `0.3.2`](https://github.com/young4983/Macroid/tree/0.3.2)。
 
-- [下载 Mac DMG 安装文件](https://github.com/young4983/Macroid/raw/refs/heads/main/artifacts/Macroid-macOS-universal.dmg)
-- [下载 Mac ZIP 压缩包](https://github.com/young4983/Macroid/raw/refs/heads/main/artifacts/Macroid-macOS-universal.zip)
-- [下载 Android 助手 APK](https://github.com/young4983/Macroid/raw/refs/heads/main/artifacts/Macroid.apk)（可选，Mac 应用会自动安装）
-- [SHA256SUMS 校验文件](https://github.com/young4983/Macroid/raw/refs/heads/main/artifacts/SHA256SUMS)
+- [下载 Mac DMG 安装文件](https://github.com/young4983/Macroid/releases/download/0.3.2/Macroid-macOS-universal.dmg)
+- [下载 Mac ZIP 压缩包](https://github.com/young4983/Macroid/releases/download/0.3.2/Macroid-macOS-universal.zip)
+- [下载 Android 助手 APK](https://github.com/young4983/Macroid/releases/download/0.3.2/Macroid.apk)（可选，Mac 应用会自动安装）
+- [SHA256SUMS 校验文件](https://github.com/young4983/Macroid/releases/download/0.3.2/SHA256SUMS)
 
 ### 首次安装
 
@@ -50,6 +50,11 @@ macOS 应用使用本地 ad-hoc 签名，没有 Developer ID 签名或 Apple 公
 
 当前没有自动更新器，需要手动下载并替换应用。如果系统要求重新确认打开，按上面的首次打开步骤处理。
 
+### 0.3.2 更新内容
+
+- 在“设置 → 启动”开启“登录时启动 Macroid”，下次登录 macOS 时自动打开应用。
+- 开始投屏或打开应用窗口时唤醒已连接的手机。仅使用滑动锁屏时会尝试自动进入，有 PIN、图案或密码时会在手机解锁后自动继续。
+
 ### 0.3 更新内容
 
 - 融合窗口改为原生 macOS 外观，自由调整宽高；实际调整 Android 副屏尺寸，由应用决定是否切换平板布局。
@@ -67,6 +72,10 @@ macOS 应用使用本地 ad-hoc 签名，没有 Developer ID 签名或 Apple 公
 5. 中文输入时，在窗口右上角启用 Macroid 键盘。退出或正常断开连接时，Macroid 会恢复原输入法并释放虚拟显示。
 
 关闭主面板后，Macroid 继续驻留菜单栏并刷新设备。点击菜单栏的叠窗图标可重新显示主面板；要结束会话并退出应用，选择菜单中的“退出 Macroid”。
+
+若要在登录 Mac 后自动打开 Macroid，可在主面板的“设置 → 启动”中开启“登录时启动 Macroid”。
+
+开始投屏或打开应用窗口时，Macroid 会尝试唤醒已连接的手机。仅使用滑动锁屏时会尝试自动滑过锁屏。有 PIN、图案或密码时，请在手机上完成 Android 解锁，Mac 窗口会自动继续。手机重启后，如果 ADB 调试连接尚不可用，请先在手机上完成首次解锁，再连接 Macroid。
 
 已连接时，菜单第一项显示设备名，其子菜单可断开连接。“已打开的窗口”可恢复最小化的应用窗口；“关屏使用”与投屏窗口中的同名开关共享设备状态。
 

@@ -288,7 +288,7 @@ private struct MirrorWindowControls: View {
                 Divider()
                 Button(L("复制 Mac 剪贴板到 Android")) { Task { await model.clipboard(toAndroid: true) } }
                 Button(L("复制 Android 剪贴板到 Mac")) { Task { await model.clipboard(toAndroid: false) } }
-                Button(L("重新连接画面")) { model.retryStream(session) }
+                Button(L("重新连接画面")) { model.retryStream(session) }.disabled(session.startupTask != nil)
                 Divider()
                 Text(session.encoding.isEmpty ? L("正在连接…") : session.encoding)
                 Divider()
@@ -327,6 +327,14 @@ private struct MirrorLoadingView: View {
                     Text(L("部分应用或手机系统会限制独立窗口。")).font(.caption).foregroundStyle(.secondary)
                 }
             }.multilineTextAlignment(.center).padding(20).frame(maxWidth: 360).foregroundStyle(.white)
+        } else if session.waitingForUnlock {
+            VStack(spacing: 12) {
+                Image(systemName: "lock").font(.system(size: 28, weight: .light))
+                Text(L("请在手机上解锁")).font(.headline)
+                Text(L("解锁后会自动继续。")).font(.callout).foregroundStyle(.white.opacity(0.8))
+            }.multilineTextAlignment(.center).foregroundStyle(.white).padding(20)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(.black.opacity(0.85))
         } else if !renderer.hasFrame {
             VStack(spacing: 16) {
                 ProgressView().controlSize(.small)

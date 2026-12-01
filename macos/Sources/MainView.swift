@@ -391,6 +391,7 @@ struct GuideView: View {
     @ObservedObject var model: AppModel
     var body: some View {
         Form {
+            Section(L("启动")) { LoginItemToggle() }
             Section(L("语言")) { LanguagePicker() }
             Section(L("应用窗口")) {
                 Toggle(L("融合模式"), isOn: Binding(get: { model.fusionEnabled }, set: { model.fusionEnabled = $0 }))
@@ -410,7 +411,7 @@ struct GuideView: View {
                 Text(L("音频、通知和摄像头映射尚未实现。投屏跟随手机方向，也可通过工具栏旋转。"))
             }.font(.caption).foregroundStyle(.secondary)
             Section {
-                HStack { BrandMark(size: 28); VStack(alignment: .leading) { Text("Macroid").font(.headline); Text("0.3.0 · macOS 13+ · Android 12+").font(.caption).foregroundStyle(.secondary) } }
+                HStack { BrandMark(size: 28); VStack(alignment: .leading) { Text("Macroid").font(.headline); Text("\(MacroidApp.version) · macOS 13+ · Android 12+").font(.caption).foregroundStyle(.secondary) } }
                 Text(L("助手无桌面图标，可在 Android 应用设置中卸载。最多同时打开四个窗口，受手机能力与应用限制。"))
                     .font(.caption).foregroundStyle(.secondary)
             }

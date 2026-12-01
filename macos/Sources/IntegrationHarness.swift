@@ -228,7 +228,7 @@ import AVFoundation
               let outputIndex = args.firstIndex(of: "--integration-output"), args.indices.contains(outputIndex + 1) else { return }
         let serial = args[index + 1], output = URL(fileURLWithPath: args[outputIndex + 1], isDirectory: true)
         Task {
-            var report: [String: Any] = ["serial": serial, "architecture": ProcessInfo.processInfo.machineArchitecture, "version": "0.3.0"]
+            var report: [String: Any] = ["serial": serial, "architecture": ProcessInfo.processInfo.machineArchitecture, "version": MacroidApp.version]
             let model = AppModel.shared
             do {
                 try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)

@@ -63,6 +63,7 @@ JSON 为 UTF-8 对象。视频负载前 8 字节为 `presentationTimeUs`（大�
 | `hello` | `token` | 产品、版本、SDK、设备与能力；只允许作为首帧 |
 | `ping` | 无 | `time` |
 | `device.info` | 无 | 同 hello 设备信息 |
+| `device.prepareDisplay` | `wake?`（boolean） | `ready`（boolean），手机可交互且锁屏已解除 |
 | `apps.launch` | `package` | 在 display 0 启动应用，用于关闭融合模式后的主屏操作 |
 | `apps.list` | 无 | `apps: [{package,name}]`，仅可启动应用 |
 | `apps.icon` | `package` | `png`，Base64 编码 PNG |
@@ -110,6 +111,8 @@ JSON 为 UTF-8 对象。视频负载前 8 字节为 `presentationTimeUs`（大�
 融合显示保留 display ID，只调整 VirtualDisplay 并更换编码 Surface。降分辨率时同比调整 density，保持请求的 dp 尺寸（取整允许小幅偏差）；不要按编码像素直接判断手机/平板。调整失败会尝试恢复旧尺寸并发送新配置；恢复成功的响应带 `restored=true` 与 `warning`，恢复失败发送 `stream.error`。非法尺寸在停止编码前拒绝。镜像和未请求配置事件的流不支持 resize。
 
 `device.screenPower` 的 `screenOff=true` 关闭物理面板，不关闭虚拟显示或代替用户解锁。须有已产生画面的有效流，手机须处于交互且已解锁状态。API 探测成功并不保证所有 OEM 接受实际操作；失败返回错误，不更改成功状态。状态变化广播 `{"event":"device.screenPower","screenOff":true}`，所有窗口应同步展示。最后一个流关闭/失败、连接断开、正常退出会恢复面板；独立守护通过父进程管道 EOF 处理 agent 异常退出。唤醒锁仅存在于关屏会话中，不修改系统永久息屏设置。物理关屏、独立焦点、锁屏隔离不能相互推断。
+
+`hello.capabilities.displayWake=true` 表示支持 `device.prepareDisplay`。打开窗口时客户端先用 `wake=true` 请求唤醒并尝试解除滑动锁屏。若返回 `ready=false`，客户端可用默认的 `wake=false` 查询状态，等用户在设备上解锁后再启动应用或视频流。已开启“关屏使用”时，该操作只查询状态。
 
 ## 可选能力：旋转
 

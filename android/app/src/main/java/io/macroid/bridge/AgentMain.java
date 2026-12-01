@@ -118,10 +118,10 @@ public final class AgentMain {
     }
 
     private JSONObject deviceInfo() throws Exception {
-        return new JSONObject().put("product", "Macroid").put("protocol", 1).put("version", "0.3.0")
+        return new JSONObject().put("product", "Macroid").put("protocol", 1).put("version", BuildConfig.VERSION_NAME)
                 .put("agentPid", android.os.Process.myPid()).put("sdk", Build.VERSION.SDK_INT).put("model", Build.MODEL).put("manufacturer", Build.MANUFACTURER)
                 .put("capabilities", new JSONObject().put("fusion", true).put("mirror", true).put("ownFocus", platform.ownFocusAllowed())
-                        .put("resize", true).put("streamConfig", true).put("rotation", true).put("alwaysUnlocked", platform.alwaysUnlockedAllowed())
+                        .put("resize", true).put("streamConfig", true).put("rotation", true).put("displayWake", true).put("alwaysUnlocked", platform.alwaysUnlockedAllowed())
                         .put("screenPower", platform.screenPowerUnavailableReason().isEmpty()).put("screenPowerReason", platform.screenPowerUnavailableReason())
                         .put("unicodeIME", true).put("files", true).put("audio", false).put("virtualCamera", false).put("maxStreams", 4));
     }
@@ -146,6 +146,10 @@ public final class AgentMain {
         switch (request.getString("op")) {
             case "ping": return new JSONObject().put("time", System.currentTimeMillis());
             case "device.info": return deviceInfo();
+            case "device.prepareDisplay": {
+                boolean wake = request.optBoolean("wake", false) && !screenPower.isOff();
+                return new JSONObject().put("ready", platform.prepareDisplay(wake));
+            }
             case "apps.launch": { platform.launch(request.getString("package"), 0); return new JSONObject(); }
             case "apps.list": return apps();
             case "apps.icon": return icon(request.getString("package"));
